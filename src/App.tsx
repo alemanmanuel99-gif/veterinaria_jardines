@@ -11,6 +11,7 @@ import Testimonials from './components/Testimonials/Testimonials';
 import CTABanner from './components/CTABanner/CTABanner';
 import Footer from './components/Footer/Footer';
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton/WhatsAppFloatingButton';
+import Snowfall from './components/Snowfall/Snowfall';
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
       </main>
       <Footer />
       <WhatsAppFloatingButton />
+      <Snowfall />
     </>
   );
 }

@@ -40,6 +40,14 @@ button {
     "GRAD" 0,
     "opsz" 24;
   vertical-align: middle;
+  /* Oculta el texto del ícono hasta que la fuente esté lista
+     (evita el parpadeo al cargar). No se toca el tamaño ni el display
+     porque varios íconos son contenedores con fondo y relleno propios. */
+  visibility: hidden;
+}
+
+html.icons-ready .material-symbols-outlined {
+  visibility: visible;
 }
 
 .container {

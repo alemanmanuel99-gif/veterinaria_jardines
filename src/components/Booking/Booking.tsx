@@ -12,40 +12,64 @@ const initialFormState: AppointmentFormData = {
   prefTime: 'manana',
 };
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/appointments';
+
 function Booking() {
   const [formData, setFormData] = useState<AppointmentFormData>(initialFormState);
-const [submitted, setSubmitted] = useState(false);
-const [dateError, setDateError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [dateError, setDateError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+
   function handleChange(
-  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-) {
-  const { id, value } = e.target;
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    const { id, value } = e.target;
 
-  if (id === 'prefDate' && value) {
-    // getDay() devuelve 0 para domingo
-    // Se agrega T00:00:00 para evitar desfases de zona horaria al parsear el string de fecha
-    const selectedDay = new Date(`${value}T00:00:00`).getDay();
+    if (id === 'prefDate' && value) {
+      // getDay() devuelve 0 para domingo
+      // Se agrega T00:00:00 para evitar desfases de zona horaria al parsear el string de fecha
+      const selectedDay = new Date(`${value}T00:00:00`).getDay();
 
-    if (selectedDay === 0) {
-      setDateError('Las citas no estan disponibles en Domingo. Por favor elige otro día.');
-      setFormData((prev) => ({ ...prev, prefDate: '' }));
-      return;
+      if (selectedDay === 0) {
+        setDateError('Las citas no estan disponibles en Domingo. Por favor elige otro día.');
+        setFormData((prev) => ({ ...prev, prefDate: '' }));
+        return;
+      }
     }
+
+    setDateError('');
+    setFormData((prev) => ({ ...prev, [id]: value }));
   }
 
-  setDateError('');
-  setFormData((prev) => ({ ...prev, [id]: value }));
-}
-
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSubmitError('');
+    setIsSubmitting(true);
 
-    // Aquí, en la fase de Back-End, este console.log se reemplazará
-    // por una llamada real a la API: await fetch('/api/citas', { method: 'POST', body: JSON.stringify(formData) })
-    console.log('Datos de la cita a enviar:', formData);
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(formData),
+      });
 
-    setSubmitted(true);
-    setFormData(initialFormState);
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'No se pudo registrar la cita.');
+      }
+
+      setSubmitted(true);
+      setFormData(initialFormState);
+    } catch (error) {
+      console.error('Error al enviar la solicitud de cita:', error);
+      setSubmitError(
+        'No pudimos registrar tu cita en este momento. Por favor intenta de nuevo o contáctanos por WhatsApp.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -122,49 +146,53 @@ const [dateError, setDateError] = useState('');
                     <option value="" disabled>
                       Selecciona una opción...
                     </option>
-                    <option value="consulta">Esterilización y Cirugía</option>
-                    <option value="vacunacion">Hotel y Guardería Veterinaria</option>
-                    <option value="cirugia">Interconsultas Especializadas</option>
-                    <option value="estetica">Estudios Radiográficos (Rayos X)</option>
-                    <option value="estetica">Consulta general</option>
-              
+                    <option value="esterilizacion">Esterilización y Cirugía</option>
+                    <option value="hotel">Hotel y Guardería Veterinaria</option>
+                    <option value="interconsultas">Interconsultas Especializadas</option>
+                    <option value="radiografias">Estudios Radiográficos (Rayos X)</option>
+                    <option value="consulta_general">Consulta general</option>
                   </select>
                 </div>
               </div>
 
               <div className="booking-form__row">
                 <div className="booking-form__field">
-  <label htmlFor="prefDate">Fecha preferida</label>
-  <input
-    id="prefDate"
-    type="date"
-    value={formData.prefDate}
-    onChange={handleChange}
-    className={dateError ? 'booking-form__field--error' : ''}
-  />
-  {dateError && <span className="booking-form__field-error">{dateError}</span>}
-</div>
+                  <label htmlFor="prefDate">Fecha preferida</label>
+                  <input
+                    id="prefDate"
+                    type="date"
+                    value={formData.prefDate}
+                    onChange={handleChange}
+                    className={dateError ? 'booking-form__field--error' : ''}
+                  />
+                  {dateError && <span className="booking-form__field-error">{dateError}</span>}
+                </div>
                 <div className="booking-form__field">
                   <label htmlFor="prefTime">Horario preferido</label>
                   <select id="prefTime" value={formData.prefTime} onChange={handleChange}>
-                    <option value="noche">11:00 am</option>
-                    <option value="noche">12:00 pm</option>
-                    <option value="noche">1:00 pm</option>
-                    <option value="noche">2:00 pm</option>
-                    <option value="noche">3:00 pm</option>
-                    <option value="noche">4:00 pm</option>
+                    <option value="manana">11:00 am</option>
+                    <option value="manana">12:00 pm</option>
+                    <option value="tarde">1:00 pm</option>
+                    <option value="tarde">2:00 pm</option>
+                    <option value="tarde">3:00 pm</option>
+                    <option value="tarde">4:00 pm</option>
                     <option value="noche">5:00 pm</option>
                     <option value="noche">6:00 pm</option>
                     <option value="noche">7:00 pm</option>
-                    
                   </select>
                 </div>
               </div>
 
-              <button type="submit" className="booking-form__submit">
+              <button type="submit" className="booking-form__submit" disabled={isSubmitting}>
                 <span className="material-symbols-outlined">check_circle</span>
-                <span>Confirmar solicitud de cita</span>
+                <span>{isSubmitting ? 'Enviando...' : 'Confirmar solicitud de cita'}</span>
               </button>
+
+              {submitError && (
+                <div className="booking-form__field-error" role="alert">
+                  {submitError}
+                </div>
+              )}
 
               {submitted && (
                 <div className="booking-form__success">
